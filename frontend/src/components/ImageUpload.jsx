@@ -1,0 +1,123 @@
+import { useState, useRef } from "react";
+import { detectImage } from "../services/websocket";
+import "./ImageUpload.css";
+
+export default function ImageUpload({ onResult }) {
+    const fileInputRef = useRef(null);
+    const [preview, setPreview] = useState(null);
+    const [annotatedFrame, setAnnotatedFrame] = useState(null);
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState(null);
+
+    const handleFileSelect = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        setError(null);
+        setAnnotatedFrame(null);
+
+        // Show preview
+        const reader = new FileReader();
+        reader.onload = (ev) => setPreview(ev.target.result);
+        reader.readAsDataURL(file);
+
+        // Upload for detection
+        uploadAndDetect(file);
+    };
+
+    const handleDrop = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const file = e.dataTransfer.files[0];
+        if (file && (file.type === "image/jpeg" || file.type === "image/png")) {
+            setError(null);
+            setAnnotatedFrame(null);
+
+            const reader = new FileReader();
+            reader.onload = (ev) => setPreview(ev.target.result);
+            reader.readAsDataURL(file);
+
+            uploadAndDetect(file);
+        } else {
+            setError("Only JPEG and PNG images are supported.");
+        }
+    };
+
+    const handleDragOver = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+    };
+
+    const uploadAndDetect = async (file) => {
+        setIsLoading(true);
+        try {
+            const result = await detectImage(file);
+            setAnnotatedFrame(result.annotated_frame);
+            onResult?.(result);
+        } catch (err) {
+            setError(err.message || "Detection failed");
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleClear = () => {
+        setPreview(null);
+        setAnnotatedFrame(null);
+        setError(null);
+        if (fileInputRef.current) fileInputRef.current.value = "";
+        onResult?.({ detections: [], annotated_frame: null, count: 0 });
+    };
+
+    return (
+        <div className="image-upload">
+            <h3 className="upload-title">📷 Upload Image</h3>
+
+            {/* Drop zone */}
+            <div
+                className={`drop-zone ${preview ? "has-preview" : ""}`}
+                onClick={() => fileInputRef.current?.click()}
+                onDrop={handleDrop}
+                onDragOver={handleDragOver}
+            >
+                <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png"
+                    onChange={handleFileSelect}
+                    className="file-input"
+                    id="image-upload-input"
+                />
+
+                {isLoading ? (
+                    <div className="upload-loading">
+                        <div className="spinner" />
+                        <p>Analyzing...</p>
+                    </div>
+                ) : annotatedFrame ? (
+                    <img
+                        className="result-image"
+                        src={`data:image/jpeg;base64,${annotatedFrame}`}
+                        alt="Detection result"
+                    />
+                ) : preview ? (
+                    <img className="preview-image" src={preview} alt="Preview" />
+                ) : (
+                    <div className="drop-placeholder">
+                        <span className="drop-icon">📁</span>
+                        <p>Drop an image here or click to upload</p>
+                        <p className="drop-hint">JPEG or PNG</p>
+                    </div>
+                )}
+            </div>
+
+            {error && <p className="upload-error">⚠️ {error}</p>}
+
+            {preview && (
+                <button className="btn btn-clear" onClick={handleClear} id="clear-upload">
+                    Clear
+                </button>
+            )}
+        </div>
+    );
+}
