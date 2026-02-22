@@ -155,7 +155,8 @@
     grid-template-columns: 1fr;
   }
 
-  .stats-section {
+  .stats-section,
+  .camera-section {
     position: static;
   }
 
