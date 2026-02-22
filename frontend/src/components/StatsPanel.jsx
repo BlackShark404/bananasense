@@ -1,4 +1,5 @@
 import { useState } from "react";
+import DistributionChart from "./DistributionChart";
 import "./StatsPanel.css";
 
 const CLASS_EMOJI = { Unripe: "🟢", Ripe: "🟡", Overripe: "🟤" };
@@ -22,6 +23,9 @@ export default function StatsPanel({ detections, summary, inferenceTime, isDetec
                     </div>
                 ))}
             </div>
+
+            {/* ---- Distribution Chart ---- */}
+            <DistributionChart counts={counts} />
 
             {/* ---- Bunch Summary Card ---- */}
             <div className={`bunch-summary summary-${summary?.dominant_class?.toLowerCase() ?? ""}`}>
