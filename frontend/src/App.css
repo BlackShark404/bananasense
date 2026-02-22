@@ -130,6 +130,8 @@
 
 .camera-section {
   min-width: 0;
+  position: sticky;
+  top: 2rem;
 }
 
 .stats-section {
