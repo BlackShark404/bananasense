@@ -2,6 +2,7 @@ import { useState, useRef, useCallback, useEffect } from "react";
 import Header from "./components/Header";
 import CameraFeed from "./components/CameraFeed";
 import ImageUpload from "./components/ImageUpload";
+import VideoUpload from "./components/VideoUpload";
 import StatsPanel from "./components/StatsPanel";
 import { createDetectionSocket } from "./services/websocket";
 import { useCamera } from "./hooks/useCamera";
@@ -130,6 +131,13 @@ export default function App() {
           >
             📁 Upload Image
           </button>
+          <button
+            className={`mode-btn ${mode === "video" ? "active" : ""}`}
+            onClick={() => switchMode("video")}
+            id="mode-video"
+          >
+            🎬 Upload Video
+          </button>
         </div>
 
         {/* Confidence Threshold Slider */}
@@ -168,8 +176,10 @@ export default function App() {
                 onStop={handleStop}
                 error={cameraError}
               />
-            ) : (
+            ) : mode === "upload" ? (
               <ImageUpload onResult={handleUploadResult} confThreshold={confThreshold} />
+            ) : (
+              <VideoUpload onResult={handleResult} confThreshold={confThreshold} />
             )}
           </div>
 
