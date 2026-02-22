@@ -46,12 +46,7 @@
     justify-content: center;
     background: rgba(0, 0, 0, 0.35);
     border: none;
-    cursor: pointer;
-    transition: background 0.2s ease;
-}
-
-.video-play-overlay:hover {
-    background: rgba(0, 0, 0, 0.5);
+    pointer-events: none;
 }
 
 .play-icon {

@@ -219,8 +219,8 @@ export default function VideoUpload({ onResult, confThreshold = 0.5 }) {
             ) : (
                 /* Video player with detection overlay */
                 <div className="video-player">
-                    <div className="video-display">
-                        {/* Hidden native video for frame extraction */}
+                    <div className="video-display" onClick={togglePlayback} style={{ cursor: "pointer" }}>
+                        {/* Native video for frame extraction */}
                         <video
                             ref={videoRef}
                             src={videoSrc}
@@ -243,9 +243,9 @@ export default function VideoUpload({ onResult, confThreshold = 0.5 }) {
 
                         {/* Play overlay when paused */}
                         {!isPlaying && (
-                            <button className="video-play-overlay" onClick={togglePlayback}>
+                            <div className="video-play-overlay">
                                 <span className="play-icon">▶</span>
-                            </button>
+                            </div>
                         )}
                     </div>
 
