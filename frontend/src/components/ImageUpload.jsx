@@ -2,7 +2,7 @@ import { useState, useRef } from "react";
 import { detectImage } from "../services/websocket";
 import "./ImageUpload.css";
 
-export default function ImageUpload({ onResult }) {
+export default function ImageUpload({ onResult, confThreshold = 0.5 }) {
     const fileInputRef = useRef(null);
     const [preview, setPreview] = useState(null);
     const [annotatedFrame, setAnnotatedFrame] = useState(null);
@@ -52,7 +52,7 @@ export default function ImageUpload({ onResult }) {
     const uploadAndDetect = async (file) => {
         setIsLoading(true);
         try {
-            const result = await detectImage(file);
+            const result = await detectImage(file, confThreshold);
             setAnnotatedFrame(result.annotated_frame);
             onResult?.(result);
         } catch (err) {

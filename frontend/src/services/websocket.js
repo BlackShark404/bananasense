@@ -42,9 +42,9 @@ export function createDetectionSocket({ onResult, onError, onOpen, onClose }) {
         };
     }
 
-    function sendFrame(base64Frame) {
+    function sendFrame(base64Frame, confThreshold = 0.5) {
         if (ws && isConnected) {
-            ws.send(JSON.stringify({ frame: base64Frame }));
+            ws.send(JSON.stringify({ frame: base64Frame, conf_threshold: confThreshold }));
         }
     }
 
@@ -66,11 +66,11 @@ export function createDetectionSocket({ onResult, onError, onOpen, onClose }) {
 /**
  * Upload a single image for detection via REST API.
  */
-export async function detectImage(file) {
+export async function detectImage(file, confThreshold = 0.5) {
     const formData = new FormData();
     formData.append("file", file);
 
-    const response = await fetch(`${API_URL}/detect`, {
+    const response = await fetch(`${API_URL}/detect?conf_threshold=${confThreshold}`, {
         method: "POST",
         body: formData,
     });

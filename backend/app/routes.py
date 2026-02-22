@@ -1,6 +1,6 @@
 import cv2
 import numpy as np
-from fastapi import APIRouter, File, UploadFile, HTTPException
+from fastapi import APIRouter, File, Query, UploadFile, HTTPException
 
 from .detection import run_detection
 
@@ -14,11 +14,14 @@ async def health_check():
 
 
 @router.post("/detect")
-async def detect_image(file: UploadFile = File(...)):
+async def detect_image(
+    file: UploadFile = File(...),
+    conf_threshold: float = Query(0.5, ge=0.1, le=1.0),
+):
     """
     Upload a single image for banana ripeness detection.
 
-    Accepts: JPEG/PNG image file
+    Accepts: JPEG/PNG image file, optional conf_threshold query param.
     Returns: JSON with detections and annotated frame (base64).
     """
     # Validate file type
@@ -38,7 +41,7 @@ async def detect_image(file: UploadFile = File(...)):
             raise HTTPException(status_code=400, detail="Could not decode image.")
 
         # Run detection
-        result = run_detection(frame)
+        result = run_detection(frame, conf_threshold=conf_threshold)
 
         return {
             "success": True,

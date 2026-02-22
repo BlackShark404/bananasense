@@ -41,9 +41,13 @@ async def websocket_detect(websocket: WebSocket):
                 # Decode base64 frame
                 frame = decode_base64_frame(frame_data)
 
+                # Read optional confidence threshold (default 0.5)
+                conf_threshold = float(data.get("conf_threshold", 0.5))
+                conf_threshold = max(0.1, min(1.0, conf_threshold))  # clamp
+
                 # Run detection with timing
                 start_time = time.time()
-                result = run_detection(frame)
+                result = run_detection(frame, conf_threshold=conf_threshold)
                 inference_time = (time.time() - start_time) * 1000  # ms
 
                 # Send results back

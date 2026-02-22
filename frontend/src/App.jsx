@@ -21,6 +21,8 @@ export default function App() {
   const [inferenceTime, setInferenceTime] = useState(null);
   const [summary, setSummary] = useState(null);
   const [mode, setMode] = useState("live"); // "live" or "upload"
+  const [confThreshold, setConfThreshold] = useState(0.5);
+  const confThresholdRef = useRef(0.5);
 
   // Handle detection results from WebSocket
   const handleResult = useCallback((data) => {
@@ -47,7 +49,7 @@ export default function App() {
         intervalRef.current = setInterval(() => {
           const frame = captureFrame();
           if (frame) {
-            socket.sendFrame(frame);
+            socket.sendFrame(frame, confThresholdRef.current);
           }
         }, FRAME_INTERVAL_MS);
       },
@@ -130,6 +132,30 @@ export default function App() {
           </button>
         </div>
 
+        {/* Confidence Threshold Slider */}
+        <div className="threshold-control">
+          <label className="threshold-label" htmlFor="conf-slider">
+            Confidence Threshold
+          </label>
+          <div className="threshold-slider-row">
+            <input
+              id="conf-slider"
+              type="range"
+              min="0.1"
+              max="1.0"
+              step="0.05"
+              value={confThreshold}
+              onChange={(e) => {
+                const val = parseFloat(e.target.value);
+                setConfThreshold(val);
+                confThresholdRef.current = val;
+              }}
+              className="threshold-slider"
+            />
+            <span className="threshold-value">{(confThreshold * 100).toFixed(0)}%</span>
+          </div>
+        </div>
+
         <div className="content-grid">
           <div className="camera-section">
             {mode === "live" ? (
@@ -143,7 +169,7 @@ export default function App() {
                 error={cameraError}
               />
             ) : (
-              <ImageUpload onResult={handleUploadResult} />
+              <ImageUpload onResult={handleUploadResult} confThreshold={confThreshold} />
             )}
           </div>
 
