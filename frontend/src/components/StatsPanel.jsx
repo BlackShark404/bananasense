@@ -1,9 +1,11 @@
+import { useState } from "react";
 import "./StatsPanel.css";
 
 const CLASS_EMOJI = { Unripe: "🟢", Ripe: "🟡", Overripe: "🟤" };
 const CLASS_LABELS = ["Unripe", "Ripe", "Overripe"];
 
 export default function StatsPanel({ detections, summary, inferenceTime, isDetecting }) {
+    const [showList, setShowList] = useState(false);
     const counts = summary?.class_counts ?? { Unripe: 0, Ripe: 0, Overripe: 0 };
 
     return (
@@ -95,16 +97,29 @@ export default function StatsPanel({ detections, summary, inferenceTime, isDetec
                 </div>
             </div>
 
-            {/* ---- Individual Detections List ---- */}
+            {/* ---- Individual Detections List (collapsible) ---- */}
             {detections.length > 0 && (
                 <div className="detections-list">
-                    <h3 className="list-title">Individual Detections</h3>
-                    {detections.map((d, i) => (
-                        <div key={i} className={`detection-item ${d.class_name.toLowerCase()}`}>
-                            <span className="detection-class">{d.class_name}</span>
-                            <span className="detection-conf">{(d.confidence * 100).toFixed(1)}%</span>
+                    <button
+                        className="list-toggle"
+                        onClick={() => setShowList((v) => !v)}
+                    >
+                        <h3 className="list-title">
+                            Individual Detections
+                            <span className="list-count">({detections.length})</span>
+                        </h3>
+                        <span className={`list-chevron ${showList ? "open" : ""}`}>▾</span>
+                    </button>
+                    {showList && (
+                        <div className="detections-scroll">
+                            {detections.map((d, i) => (
+                                <div key={i} className={`detection-item ${d.class_name.toLowerCase()}`}>
+                                    <span className="detection-class">{d.class_name}</span>
+                                    <span className="detection-conf">{(d.confidence * 100).toFixed(1)}%</span>
+                                </div>
+                            ))}
                         </div>
-                    ))}
+                    )}
                 </div>
             )}
         </div>

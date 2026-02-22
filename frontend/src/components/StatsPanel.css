@@ -128,11 +128,52 @@
     gap: 0.4rem;
 }
 
+.list-toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    color: inherit;
+}
+
 .list-title {
     font-size: 0.85rem;
     font-weight: 600;
     color: var(--text-secondary);
     margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.list-count {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
+.list-chevron {
+    font-size: 1rem;
+    color: var(--text-muted);
+    transition: transform 0.2s ease;
+}
+
+.list-chevron.open {
+    transform: rotate(180deg);
+}
+
+.detections-scroll {
+    max-height: 220px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
 }
 
 .detection-item {
