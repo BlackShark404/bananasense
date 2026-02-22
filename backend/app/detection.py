@@ -50,7 +50,13 @@ def run_detection(frame: np.ndarray, conf_threshold: float = 0.5) -> dict:
         "Ripe":     (0, 220, 255),    # Yellow
         "Overripe": (0, 0, 220),      # Red
     }
+    TEXT_COLOR_MAP = {
+        "Unripe":   (0, 0, 0),        # Black text on green
+        "Ripe":     (0, 0, 0),        # Black text on yellow
+        "Overripe": (255, 255, 255),  # White text on red
+    }
     DEFAULT_COLOR = (200, 200, 200)   # Gray fallback
+    DEFAULT_TEXT = (0, 0, 0)          # Black fallback
 
     # Draw annotated frame with classification-based colors
     annotated = frame.copy()
@@ -63,6 +69,7 @@ def run_detection(frame: np.ndarray, conf_threshold: float = 0.5) -> dict:
         conf = det["confidence"]
 
         color = COLOR_MAP.get(label, DEFAULT_COLOR)
+        text_color = TEXT_COLOR_MAP.get(label, DEFAULT_TEXT)
 
         # Draw bounding box
         cv2.rectangle(annotated, (x1, y1), (x2, y2), color, 2)
@@ -72,7 +79,7 @@ def run_detection(frame: np.ndarray, conf_threshold: float = 0.5) -> dict:
         (tw, th), _ = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, 0.6, 1)
         cv2.rectangle(annotated, (x1, y1 - th - 8), (x1 + tw + 4, y1), color, -1)
         cv2.putText(annotated, text, (x1 + 2, y1 - 4),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1, cv2.LINE_AA)
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, text_color, 1, cv2.LINE_AA)
 
     # Encode to base64 JPEG
     _, buffer = cv2.imencode(".jpg", annotated, [cv2.IMWRITE_JPEG_QUALITY, 85])
