@@ -8,6 +8,7 @@ export default function ImageUpload({ onResult }) {
     const [annotatedFrame, setAnnotatedFrame] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState(null);
+    const [lightboxOpen, setLightboxOpen] = useState(false);
 
     const handleFileSelect = (e) => {
         const file = e.target.files[0];
@@ -65,9 +66,20 @@ export default function ImageUpload({ onResult }) {
         setPreview(null);
         setAnnotatedFrame(null);
         setError(null);
+        setLightboxOpen(false);
         if (fileInputRef.current) fileInputRef.current.value = "";
         onResult?.({ detections: [], annotated_frame: null, count: 0 });
     };
+
+    // Open lightbox when clicking a loaded image (not the empty drop zone)
+    const handleImageClick = (e) => {
+        e.stopPropagation(); // prevent file picker from opening
+        setLightboxOpen(true);
+    };
+
+    const lightboxSrc = annotatedFrame
+        ? `data:image/jpeg;base64,${annotatedFrame}`
+        : preview;
 
     return (
         <div className="image-upload">
@@ -99,14 +111,27 @@ export default function ImageUpload({ onResult }) {
                         className="result-image"
                         src={`data:image/jpeg;base64,${annotatedFrame}`}
                         alt="Detection result"
+                        onClick={handleImageClick}
                     />
                 ) : preview ? (
-                    <img className="preview-image" src={preview} alt="Preview" />
+                    <img
+                        className="preview-image"
+                        src={preview}
+                        alt="Preview"
+                        onClick={handleImageClick}
+                    />
                 ) : (
                     <div className="drop-placeholder">
                         <span className="drop-icon">📁</span>
                         <p>Drop an image here or click to upload</p>
                         <p className="drop-hint">JPEG or PNG</p>
+                    </div>
+                )}
+
+                {/* Expand hint overlay */}
+                {(annotatedFrame || preview) && !isLoading && (
+                    <div className="expand-hint" onClick={handleImageClick}>
+                        <span>🔍</span>
                     </div>
                 )}
             </div>
@@ -117,6 +142,21 @@ export default function ImageUpload({ onResult }) {
                 <button className="btn btn-clear" onClick={handleClear} id="clear-upload">
                     Clear
                 </button>
+            )}
+
+            {/* Lightbox overlay */}
+            {lightboxOpen && lightboxSrc && (
+                <div className="lightbox-overlay" onClick={() => setLightboxOpen(false)}>
+                    <button className="lightbox-close" onClick={() => setLightboxOpen(false)}>
+                        ✕
+                    </button>
+                    <img
+                        className="lightbox-image"
+                        src={lightboxSrc}
+                        alt="Full size view"
+                        onClick={(e) => e.stopPropagation()}
+                    />
+                </div>
             )}
         </div>
     );
