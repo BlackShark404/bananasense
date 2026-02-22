@@ -27,7 +27,7 @@ def main():
     # --- Start Backend ---
     print("🚀 Starting backend (FastAPI on :8000)...")
     backend = subprocess.Popen(
-        [VENV_PYTHON, "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"],
+        [VENV_PYTHON, "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"],
         cwd=BACKEND_DIR,
         stdout=sys.stdout,
         stderr=sys.stderr,
