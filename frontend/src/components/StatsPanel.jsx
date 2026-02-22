@@ -101,31 +101,31 @@ export default function StatsPanel({ detections, summary, inferenceTime, isDetec
                 </div>
             </div>
 
-            {/* ---- Individual Detections List (collapsible) ---- */}
-            {detections.length > 0 && (
-                <div className="detections-list">
-                    <button
-                        className="list-toggle"
-                        onClick={() => setShowList((v) => !v)}
-                    >
-                        <h3 className="list-title">
-                            Individual Detections
-                            <span className="list-count">({detections.length})</span>
-                        </h3>
-                        <span className={`list-chevron ${showList ? "open" : ""}`}>▾</span>
-                    </button>
-                    {showList && (
-                        <div className="detections-scroll">
-                            {detections.map((d, i) => (
-                                <div key={i} className={`detection-item ${d.class_name.toLowerCase()}`}>
-                                    <span className="detection-class">{d.class_name}</span>
-                                    <span className="detection-conf">{(d.confidence * 100).toFixed(1)}%</span>
-                                </div>
-                            ))}
-                        </div>
+            {/* ---- Individual Detections List (collapsible, always visible) ---- */}
+            <div className="detections-list">
+                <button
+                    className="list-toggle"
+                    onClick={() => setShowList((v) => !v)}
+                >
+                    <h3 className="list-title">
+                        Individual Detections
+                        <span className="list-count">({detections.length})</span>
+                    </h3>
+                    <span className={`list-chevron ${showList ? "open" : ""}`}>▾</span>
+                </button>
+                <div className={`detections-scroll ${showList ? "expanded" : ""}`}>
+                    {detections.length > 0 ? (
+                        detections.map((d, i) => (
+                            <div key={i} className={`detection-item ${d.class_name.toLowerCase()}`}>
+                                <span className="detection-class">{d.class_name}</span>
+                                <span className="detection-conf">{(d.confidence * 100).toFixed(1)}%</span>
+                            </div>
+                        ))
+                    ) : (
+                        <div className="detections-empty">No detections yet</div>
                     )}
                 </div>
-            )}
+            </div>
         </div>
     );
 }

@@ -167,13 +167,26 @@
 }
 
 .detections-scroll {
-    max-height: 220px;
-    overflow-y: auto;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.25s ease;
     display: flex;
     flex-direction: column;
     gap: 0.4rem;
     scrollbar-width: thin;
     scrollbar-color: var(--border) transparent;
+}
+
+.detections-scroll.expanded {
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.detections-empty {
+    padding: 0.75rem;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--text-muted);
 }
 
 .detection-item {
