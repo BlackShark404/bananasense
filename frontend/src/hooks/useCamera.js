@@ -49,7 +49,8 @@ export function useCamera() {
     const captureFrame = useCallback(() => {
         const video = videoRef.current;
         const canvas = canvasRef.current;
-        if (!video || !isStreaming) return null;
+        // Check video element readiness directly (avoids stale closure with isStreaming)
+        if (!video || video.readyState < 2) return null;
 
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
@@ -57,9 +58,9 @@ export function useCamera() {
         const ctx = canvas.getContext("2d");
         ctx.drawImage(video, 0, 0);
 
-        // Return base64 without the data URI prefix
+        // Return base64 with the data URI prefix
         return canvas.toDataURL("image/jpeg", 0.8);
-    }, [isStreaming]);
+    }, []);
 
     // Cleanup on unmount
     useEffect(() => {

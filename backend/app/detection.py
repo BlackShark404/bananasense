@@ -1,7 +1,7 @@
 import base64
 import cv2
 import numpy as np
-from .model_loader import get_model, CLASS_NAMES
+from .model_loader import get_model
 
 
 def run_detection(frame: np.ndarray, conf_threshold: float = 0.5) -> dict:
@@ -30,8 +30,8 @@ def run_detection(frame: np.ndarray, conf_threshold: float = 0.5) -> dict:
         confidence = float(box.conf[0])
         x1, y1, x2, y2 = box.xyxy[0].tolist()
 
-        # Map class id to name
-        class_name = CLASS_NAMES[cls_id] if cls_id < len(CLASS_NAMES) else f"class_{cls_id}"
+        # Map class id to name using the model's own class mapping
+        class_name = model.names.get(cls_id, f"class_{cls_id}").capitalize()
 
         detections.append({
             "class_name": class_name,
