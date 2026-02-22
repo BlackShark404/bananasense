@@ -19,6 +19,7 @@ export default function App() {
   const [detections, setDetections] = useState([]);
   const [annotatedFrame, setAnnotatedFrame] = useState(null);
   const [inferenceTime, setInferenceTime] = useState(null);
+  const [summary, setSummary] = useState(null);
   const [mode, setMode] = useState("live"); // "live" or "upload"
 
   // Handle detection results from WebSocket
@@ -26,6 +27,7 @@ export default function App() {
     setDetections(data.detections || []);
     setAnnotatedFrame(data.annotated_frame || null);
     setInferenceTime(data.inference_time_ms || null);
+    setSummary(data.summary || null);
   }, []);
 
   // Start live detection
@@ -92,6 +94,7 @@ export default function App() {
   const handleUploadResult = useCallback((data) => {
     setDetections(data.detections || []);
     setInferenceTime(null);
+    setSummary(data.summary || null);
   }, []);
 
   // Switch modes cleanly
@@ -100,6 +103,7 @@ export default function App() {
     setDetections([]);
     setAnnotatedFrame(null);
     setInferenceTime(null);
+    setSummary(null);
     setMode(newMode);
   }, [isDetecting, handleStop]);
 
@@ -146,6 +150,7 @@ export default function App() {
           <div className="stats-section">
             <StatsPanel
               detections={detections}
+              summary={summary}
               inferenceTime={inferenceTime}
               isDetecting={isDetecting}
             />

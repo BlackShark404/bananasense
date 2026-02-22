@@ -78,9 +78,53 @@ def run_detection(frame: np.ndarray, conf_threshold: float = 0.5) -> dict:
     _, buffer = cv2.imencode(".jpg", annotated, [cv2.IMWRITE_JPEG_QUALITY, 85])
     annotated_b64 = base64.b64encode(buffer).decode("utf-8")
 
+    summary = compute_summary(detections)
+
     return {
         "detections": detections,
         "annotated_frame": annotated_b64,
+        "summary": summary,
+    }
+
+
+def compute_summary(detections: list) -> dict:
+    """
+    Compute an aggregate summary across all detected bananas in a frame.
+
+    Returns:
+        dict with total_detected, avg_confidence, dominant_class,
+        class_counts, and class_avg_confidence.
+    """
+    class_names = ["Unripe", "Ripe", "Overripe"]
+    class_counts = {c: 0 for c in class_names}
+    class_conf_sums = {c: 0.0 for c in class_names}
+
+    for det in detections:
+        name = det["class_name"]
+        if name in class_counts:
+            class_counts[name] += 1
+            class_conf_sums[name] += det["confidence"]
+
+    total = len(detections)
+    avg_confidence = round(sum(d["confidence"] for d in detections) / total, 4) if total > 0 else 0.0
+
+    # Per-class average confidence
+    class_avg_confidence = {}
+    for c in class_names:
+        if class_counts[c] > 0:
+            class_avg_confidence[c] = round(class_conf_sums[c] / class_counts[c], 4)
+        else:
+            class_avg_confidence[c] = 0.0
+
+    # Dominant class = the one with the most detections
+    dominant_class = max(class_counts, key=class_counts.get) if total > 0 else None
+
+    return {
+        "total_detected": total,
+        "avg_confidence": avg_confidence,
+        "dominant_class": dominant_class,
+        "class_counts": class_counts,
+        "class_avg_confidence": class_avg_confidence,
     }
 
 

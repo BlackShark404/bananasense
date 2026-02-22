@@ -50,6 +50,7 @@ async def websocket_detect(websocket: WebSocket):
                 await manager.send_json(websocket, {
                     "detections": result["detections"],
                     "annotated_frame": result["annotated_frame"],
+                    "summary": result["summary"],
                     "count": len(result["detections"]),
                     "inference_time_ms": round(inference_time, 2),
                 })

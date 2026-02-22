@@ -1,39 +1,73 @@
 import "./StatsPanel.css";
 
-export default function StatsPanel({ detections, inferenceTime, isDetecting }) {
-    const counts = { Unripe: 0, Ripe: 0, Overripe: 0 };
-    let avgConfidence = 0;
+const CLASS_EMOJI = { Unripe: "🟢", Ripe: "🟡", Overripe: "🟤" };
+const CLASS_LABELS = ["Unripe", "Ripe", "Overripe"];
 
-    if (detections.length > 0) {
-        detections.forEach((d) => {
-            if (counts[d.class_name] !== undefined) counts[d.class_name]++;
-            avgConfidence += d.confidence;
-        });
-        avgConfidence = ((avgConfidence / detections.length) * 100).toFixed(1);
-    }
+export default function StatsPanel({ detections, summary, inferenceTime, isDetecting }) {
+    const counts = summary?.class_counts ?? { Unripe: 0, Ripe: 0, Overripe: 0 };
 
     return (
         <div className="stats-panel">
             <h2 className="stats-title">Detection Results</h2>
 
+            {/* ---- Per-class count cards ---- */}
             <div className="stats-grid">
-                <div className="stat-card stat-unripe">
-                    <div className="stat-value">{counts.Unripe}</div>
-                    <div className="stat-label">Unripe</div>
-                    <div className="stat-icon">🟢</div>
-                </div>
-                <div className="stat-card stat-ripe">
-                    <div className="stat-value">{counts.Ripe}</div>
-                    <div className="stat-label">Ripe</div>
-                    <div className="stat-icon">🟡</div>
-                </div>
-                <div className="stat-card stat-overripe">
-                    <div className="stat-value">{counts.Overripe}</div>
-                    <div className="stat-label">Overripe</div>
-                    <div className="stat-icon">🟤</div>
-                </div>
+                {CLASS_LABELS.map((cls) => (
+                    <div key={cls} className={`stat-card stat-${cls.toLowerCase()}`}>
+                        <div className="stat-value">{counts[cls] ?? 0}</div>
+                        <div className="stat-label">{cls}</div>
+                        <div className="stat-icon">{CLASS_EMOJI[cls]}</div>
+                    </div>
+                ))}
             </div>
 
+            {/* ---- Bunch Summary Card ---- */}
+            {summary && summary.total_detected > 0 && (
+                <div className={`bunch-summary summary-${summary.dominant_class?.toLowerCase()}`}>
+                    <h3 className="bunch-title">🍌 Bunch Summary</h3>
+
+                    <div className="bunch-dominant">
+                        <span className="bunch-dominant-label">Dominant Ripeness</span>
+                        <span className={`bunch-dominant-value dominant-${summary.dominant_class?.toLowerCase()}`}>
+                            {CLASS_EMOJI[summary.dominant_class]} {summary.dominant_class}
+                        </span>
+                    </div>
+
+                    <div className="bunch-avg">
+                        <span className="bunch-avg-label">Avg Confidence (all)</span>
+                        <span className="bunch-avg-value">
+                            {(summary.avg_confidence * 100).toFixed(1)}%
+                        </span>
+                    </div>
+
+                    <div className="bunch-breakdown">
+                        <h4 className="breakdown-title">Per-Class Average Confidence</h4>
+                        {CLASS_LABELS.map((cls) => {
+                            const avg = summary.class_avg_confidence?.[cls] ?? 0;
+                            const count = counts[cls] ?? 0;
+                            return (
+                                <div key={cls} className="breakdown-row">
+                                    <span className="breakdown-label">
+                                        {CLASS_EMOJI[cls]} {cls}
+                                        <span className="breakdown-count">({count})</span>
+                                    </span>
+                                    <div className="breakdown-bar-track">
+                                        <div
+                                            className={`breakdown-bar bar-${cls.toLowerCase()}`}
+                                            style={{ width: `${avg * 100}%` }}
+                                        />
+                                    </div>
+                                    <span className="breakdown-value">
+                                        {count > 0 ? `${(avg * 100).toFixed(1)}%` : "—"}
+                                    </span>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            )}
+
+            {/* ---- Meta Info ---- */}
             <div className="stats-meta">
                 <div className="meta-item">
                     <span className="meta-label">Total Detected</span>
@@ -41,7 +75,11 @@ export default function StatsPanel({ detections, inferenceTime, isDetecting }) {
                 </div>
                 <div className="meta-item">
                     <span className="meta-label">Avg Confidence</span>
-                    <span className="meta-value">{detections.length > 0 ? `${avgConfidence}%` : "—"}</span>
+                    <span className="meta-value">
+                        {summary && summary.total_detected > 0
+                            ? `${(summary.avg_confidence * 100).toFixed(1)}%`
+                            : "—"}
+                    </span>
                 </div>
                 <div className="meta-item">
                     <span className="meta-label">Inference Time</span>
@@ -55,9 +93,10 @@ export default function StatsPanel({ detections, inferenceTime, isDetecting }) {
                 </div>
             </div>
 
+            {/* ---- Individual Detections List ---- */}
             {detections.length > 0 && (
                 <div className="detections-list">
-                    <h3 className="list-title">Detections</h3>
+                    <h3 className="list-title">Individual Detections</h3>
                     {detections.map((d, i) => (
                         <div key={i} className={`detection-item ${d.class_name.toLowerCase()}`}>
                             <span className="detection-class">{d.class_name}</span>

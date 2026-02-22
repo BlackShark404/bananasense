@@ -172,3 +172,159 @@
     color: var(--text-secondary);
     font-variant-numeric: tabular-nums;
 }
+
+/* ---- Bunch Summary Card ---- */
+.bunch-summary {
+    background: var(--surface-card);
+    border-radius: 12px;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.bunch-summary::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--text-muted);
+}
+
+.summary-unripe::before {
+    background: var(--unripe);
+}
+
+.summary-ripe::before {
+    background: var(--ripe);
+}
+
+.summary-overripe::before {
+    background: var(--overripe);
+}
+
+.bunch-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.bunch-dominant,
+.bunch-avg {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0.75rem;
+    background: var(--surface-elevated);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+}
+
+.bunch-dominant-label,
+.bunch-avg-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.bunch-dominant-value {
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.dominant-unripe {
+    color: var(--unripe);
+}
+
+.dominant-ripe {
+    color: var(--ripe);
+}
+
+.dominant-overripe {
+    color: var(--overripe);
+}
+
+.bunch-avg-value {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.bunch-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.breakdown-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.breakdown-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.breakdown-label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    min-width: 90px;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.breakdown-count {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+.breakdown-bar-track {
+    flex: 1;
+    height: 6px;
+    background: var(--surface-elevated);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.breakdown-bar {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.4s ease;
+}
+
+.bar-unripe {
+    background: var(--unripe);
+}
+
+.bar-ripe {
+    background: var(--ripe);
+}
+
+.bar-overripe {
+    background: var(--overripe);
+}
+
+.breakdown-value {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+    min-width: 42px;
+    text-align: right;
+}

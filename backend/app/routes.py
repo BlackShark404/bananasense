@@ -44,6 +44,7 @@ async def detect_image(file: UploadFile = File(...)):
             "success": True,
             "detections": result["detections"],
             "annotated_frame": result["annotated_frame"],
+            "summary": result["summary"],
             "count": len(result["detections"]),
         }
 
