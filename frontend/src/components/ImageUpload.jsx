@@ -1,4 +1,5 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { detectImage } from "../services/websocket";
 import "./ImageUpload.css";
 
@@ -76,6 +77,12 @@ export default function ImageUpload({ onResult, confThreshold = 0.5 }) {
         e.stopPropagation(); // prevent file picker from opening
         setLightboxOpen(true);
     };
+
+    // Lock body scroll when lightbox is open
+    useEffect(() => {
+        document.body.style.overflow = lightboxOpen ? "hidden" : "";
+        return () => { document.body.style.overflow = ""; };
+    }, [lightboxOpen]);
 
     const lightboxSrc = annotatedFrame
         ? `data:image/jpeg;base64,${annotatedFrame}`
@@ -160,8 +167,8 @@ export default function ImageUpload({ onResult, confThreshold = 0.5 }) {
                 </button>
             )}
 
-            {/* Lightbox overlay */}
-            {lightboxOpen && lightboxSrc && (
+            {/* Lightbox overlay — portaled to body to escape stacking contexts */}
+            {lightboxOpen && lightboxSrc && createPortal(
                 <div className="lightbox-overlay" onClick={() => setLightboxOpen(false)}>
                     <button className="lightbox-close" onClick={() => setLightboxOpen(false)}>
                         ✕
@@ -172,7 +179,8 @@ export default function ImageUpload({ onResult, confThreshold = 0.5 }) {
                         alt="Full size view"
                         onClick={(e) => e.stopPropagation()}
                     />
-                </div>
+                </div>,
+                document.body
             )}
         </div>
     );
