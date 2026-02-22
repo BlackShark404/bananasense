@@ -44,8 +44,35 @@ def run_detection(frame: np.ndarray, conf_threshold: float = 0.5) -> dict:
             },
         })
 
-    # Draw annotated frame
-    annotated = result.plot()
+    # Color map based on ripeness classification (BGR format)
+    COLOR_MAP = {
+        "Unripe":   (0, 200, 0),     # Green
+        "Ripe":     (0, 220, 255),    # Yellow
+        "Overripe": (0, 0, 220),      # Red
+    }
+    DEFAULT_COLOR = (200, 200, 200)   # Gray fallback
+
+    # Draw annotated frame with classification-based colors
+    annotated = frame.copy()
+    for det in detections:
+        x1 = int(det["bbox"]["x1"])
+        y1 = int(det["bbox"]["y1"])
+        x2 = int(det["bbox"]["x2"])
+        y2 = int(det["bbox"]["y2"])
+        label = det["class_name"]
+        conf = det["confidence"]
+
+        color = COLOR_MAP.get(label, DEFAULT_COLOR)
+
+        # Draw bounding box
+        cv2.rectangle(annotated, (x1, y1), (x2, y2), color, 2)
+
+        # Draw label background and text
+        text = f"{label} {conf:.0%}"
+        (tw, th), _ = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, 0.6, 1)
+        cv2.rectangle(annotated, (x1, y1 - th - 8), (x1 + tw + 4, y1), color, -1)
+        cv2.putText(annotated, text, (x1 + 2, y1 - 4),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1, cv2.LINE_AA)
 
     # Encode to base64 JPEG
     _, buffer = cv2.imencode(".jpg", annotated, [cv2.IMWRITE_JPEG_QUALITY, 85])
