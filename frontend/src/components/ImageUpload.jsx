@@ -138,6 +138,13 @@ export default function ImageUpload({ onResult }) {
                         >
                             ✕
                         </button>
+                        <button
+                            className="drop-zone-replace"
+                            onClick={(e) => { e.stopPropagation(); fileInputRef.current?.click(); }}
+                            title="Upload new image"
+                        >
+                            📷
+                        </button>
                         <div className="expand-hint" onClick={handleImageClick}>
                             <span>🔍</span>
                         </div>
