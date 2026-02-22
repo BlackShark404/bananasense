@@ -128,11 +128,20 @@ export default function ImageUpload({ onResult }) {
                     </div>
                 )}
 
-                {/* Expand hint overlay */}
+                {/* Hover action buttons */}
                 {(annotatedFrame || preview) && !isLoading && (
-                    <div className="expand-hint" onClick={handleImageClick}>
-                        <span>🔍</span>
-                    </div>
+                    <>
+                        <button
+                            className="drop-zone-close"
+                            onClick={(e) => { e.stopPropagation(); handleClear(); }}
+                            title="Remove image"
+                        >
+                            ✕
+                        </button>
+                        <div className="expand-hint" onClick={handleImageClick}>
+                            <span>🔍</span>
+                        </div>
+                    </>
                 )}
             </div>
 

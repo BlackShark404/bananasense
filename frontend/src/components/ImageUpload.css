@@ -161,6 +161,35 @@
     opacity: 1;
 }
 
+.drop-zone-close {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    color: #fff;
+    font-size: 0.85rem;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s ease, background 0.2s ease;
+    z-index: 2;
+}
+
+.drop-zone:hover .drop-zone-close {
+    opacity: 1;
+}
+
+.drop-zone-close:hover {
+    background: rgba(220, 38, 38, 0.7);
+}
+
 /* ---- Lightbox Overlay ---- */
 .lightbox-overlay {
     position: fixed;
