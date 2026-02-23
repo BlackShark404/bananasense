@@ -2,11 +2,33 @@ import { forwardRef } from "react";
 import "./CameraFeed.css";
 
 const CameraFeed = forwardRef(function CameraFeed(
-    { isStreaming, annotatedFrame, isDetecting, onStart, onStop, error },
+    { isStreaming, annotatedFrame, isDetecting, onStart, onStop, error,
+        devices, selectedDeviceId, onDeviceChange },
     ref
 ) {
     return (
         <div className="camera-feed">
+            {/* Camera selector — shown when multiple cameras are available */}
+            {devices && devices.length > 1 && (
+                <div className="camera-selector">
+                    <label className="selector-label" htmlFor="camera-select">
+                        📹 Camera
+                    </label>
+                    <select
+                        id="camera-select"
+                        className="camera-select"
+                        value={selectedDeviceId}
+                        onChange={(e) => onDeviceChange(e.target.value)}
+                    >
+                        {devices.map((d) => (
+                            <option key={d.deviceId} value={d.deviceId}>
+                                {d.label}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+            )}
+
             <div className="feed-container">
                 {/* Live camera video (hidden when showing annotated results) */}
                 <video

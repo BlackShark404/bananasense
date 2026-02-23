@@ -11,7 +11,8 @@ import "./App.css";
 const FRAME_INTERVAL_MS = 150; // ~6-7 FPS to balance performance/responsiveness
 
 export default function App() {
-  const { videoRef, isStreaming, error: cameraError, startCamera, stopCamera, captureFrame } = useCamera();
+  const { videoRef, isStreaming, error: cameraError, startCamera, stopCamera, captureFrame,
+    devices, selectedDeviceId, setSelectedDeviceId } = useCamera();
   const socketRef = useRef(null);
   const intervalRef = useRef(null);
 
@@ -63,7 +64,7 @@ export default function App() {
 
     socket.connect();
     socketRef.current = socket;
-  }, [startCamera, captureFrame, handleResult]);
+  }, [startCamera, captureFrame, handleResult, selectedDeviceId]);
 
   // Stop live detection
   const handleStop = useCallback(() => {
@@ -109,6 +110,20 @@ export default function App() {
     setSummary(null);
     setMode(newMode);
   }, [isDetecting, handleStop]);
+
+  // Handle camera device change
+  const handleDeviceChange = useCallback(async (deviceId) => {
+    setSelectedDeviceId(deviceId);
+    // If currently streaming/detecting, restart with new device
+    if (isDetecting) {
+      // Stop current stream tracks, then restart camera with the new device
+      if (videoRef.current && videoRef.current.srcObject) {
+        videoRef.current.srcObject.getTracks().forEach((t) => t.stop());
+        videoRef.current.srcObject = null;
+      }
+      await startCamera(deviceId);
+    }
+  }, [isDetecting, setSelectedDeviceId, startCamera, videoRef]);
 
   return (
     <div className="app">
@@ -175,6 +190,9 @@ export default function App() {
                 onStart={handleStart}
                 onStop={handleStop}
                 error={cameraError}
+                devices={devices}
+                selectedDeviceId={selectedDeviceId}
+                onDeviceChange={handleDeviceChange}
               />
             ) : mode === "upload" ? (
               <ImageUpload onResult={handleUploadResult} confThreshold={confThreshold} />
