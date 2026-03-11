@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .model_loader import load_model
 from .routes import router as api_router
 from .websocket_handler import router as ws_router
+from .iot_routes import router as iot_router
 
 
 @asynccontextmanager
@@ -36,3 +37,4 @@ app.add_middleware(
 # Mount routes
 app.include_router(api_router)
 app.include_router(ws_router)
+app.include_router(iot_router)

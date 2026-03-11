@@ -4,6 +4,7 @@ import CameraFeed from "./components/CameraFeed";
 import ImageUpload from "./components/ImageUpload";
 import VideoUpload from "./components/VideoUpload";
 import StatsPanel from "./components/StatsPanel";
+import IoTSensorPanel from "./components/IoTSensorPanel";
 import { createDetectionSocket } from "./services/websocket";
 import { useCamera } from "./hooks/useCamera";
 import "./App.css";
@@ -208,6 +209,7 @@ export default function App() {
               inferenceTime={inferenceTime}
               isDetecting={isDetecting}
             />
+            <IoTSensorPanel dominantClass={summary?.dominant_class ?? null} />
           </div>
         </div>
       </main>
